@@ -1,0 +1,23 @@
+# Environment and credentials
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+.venv/
+venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Temporary files
+*.log
+*_backup.py
+*.tmp
+

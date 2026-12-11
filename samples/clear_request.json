@@ -1,0 +1,702 @@
+{
+  "role": "Data Analyst",
+  "location": "Bangalore",
+  "seniority": "",
+  "work_mode": "Any",
+  "generated_at": "2026-12-11T21:57:15.425980+00:00",
+  "data_source": "The Adzuna API — https://www.adzuna.co.uk/",
+  "executive_summary": "The market for Data Analyst roles in Bangalore shows a steady volume of activity with 40 postings recorded over the last 30 days. Hiring is distributed across 34 unique employers, indicating a fragmented landscape of organizations seeking these capabilities.",
+  "demand": {
+    "total_postings": 40,
+    "unique_employers": 34,
+    "recent_7_days": 15,
+    "recent_30_days": 40,
+    "recent_60_days": 40,
+    "recent_90_days": 40,
+    "missing_dates": 0,
+    "top_employers": [
+      {
+        "company": "Eurofins GSC IT DC",
+        "posting_count": 3,
+        "evidence": [
+          {
+            "job_id": "5969568911",
+            "company": "Eurofins GSC IT DC",
+            "url": "https://www.adzuna.in/details/5969568911?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5988869393",
+            "company": "Eurofins GSC IT DC",
+            "url": "https://www.adzuna.in/details/5988869393?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5988869388",
+            "company": "Eurofins GSC IT DC",
+            "url": "https://www.adzuna.in/details/5988869388?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "company": "Smiths Detection",
+        "posting_count": 2,
+        "evidence": [
+          {
+            "job_id": "5983734064",
+            "company": "Smiths Detection",
+            "url": "https://www.adzuna.in/details/5983734064?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5996767200",
+            "company": "Smiths Detection",
+            "url": "https://www.adzuna.in/details/5996767200?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "company": "HyrHub",
+        "posting_count": 2,
+        "evidence": [
+          {
+            "job_id": "5964494066",
+            "company": "HyrHub",
+            "url": "https://www.adzuna.in/details/5964494066?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5963084588",
+            "company": "HyrHub",
+            "url": "https://www.adzuna.in/details/5963084588?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "company": "Euromonitor",
+        "posting_count": 2,
+        "evidence": [
+          {
+            "job_id": "5986177203",
+            "company": "Euromonitor",
+            "url": "https://www.adzuna.in/details/5986177203?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5993356835",
+            "company": "Euromonitor",
+            "url": "https://www.adzuna.in/details/5993356835?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "company": "Labcorp",
+        "posting_count": 2,
+        "evidence": [
+          {
+            "job_id": "5992087736",
+            "company": "Labcorp",
+            "url": "https://www.adzuna.in/details/5992087736?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5995667225",
+            "company": "Labcorp",
+            "url": "https://www.adzuna.in/details/5995667225?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "company": "Time Hack Consulting",
+        "posting_count": 1,
+        "evidence": [
+          {
+            "job_id": "5987233012",
+            "company": "Time Hack Consulting",
+            "url": "https://www.adzuna.in/details/5987233012?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "company": "CertifyOS",
+        "posting_count": 1,
+        "evidence": [
+          {
+            "job_id": "5963066900",
+            "company": "CertifyOS",
+            "url": "https://www.adzuna.in/details/5963066900?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "company": "Fam",
+        "posting_count": 1,
+        "evidence": [
+          {
+            "job_id": "5964774530",
+            "company": "Fam",
+            "url": "https://www.adzuna.in/details/5964774530?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "company": "Aditi Tech Consulting Private Limited",
+        "posting_count": 1,
+        "evidence": [
+          {
+            "job_id": "5972408749",
+            "company": "Aditi Tech Consulting Private Limited",
+            "url": "https://www.adzuna.in/details/5972408749?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "company": "Gururo",
+        "posting_count": 1,
+        "evidence": [
+          {
+            "job_id": "5972370915",
+            "company": "Gururo",
+            "url": "https://www.adzuna.in/details/5972370915?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      }
+    ]
+  },
+  "compensation": {
+    "currency": "INR",
+    "period": "annual",
+    "total_postings": 40,
+    "disclosed_count": 5,
+    "predicted_count": 0,
+    "unknown_salary_status_count": 0,
+    "usable_salary_count": 0,
+    "excluded_disclosed_count": 5,
+    "disclosure_share": 0.125,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_median": null,
+    "salary_q1": null,
+    "salary_q3": null,
+    "salary_values": [],
+    "evidence": [],
+    "assumptions": [
+      "Salary statistics use one midpoint per posting.",
+      "Hourly pay assumes 40 hours per week and 52 weeks.",
+      "Daily pay assumes 260 working days per year.",
+      "Predicted and unverified salaries are excluded.",
+      "Unknown salary periods are excluded unless a documented source-wide period is configured."
+    ]
+  },
+  "skills": {
+    "total_postings": 40,
+    "analyzed_postings": 40,
+    "failed_postings": 0,
+    "batch_size": 25,
+    "top_skills": [
+      {
+        "skill": "Data Analysis",
+        "count": 8,
+        "percentage": 20.0,
+        "evidence": [
+          {
+            "job_id": "5988869393",
+            "title": "Senior Data Analyst",
+            "company": "Eurofins GSC IT DC",
+            "url": "https://www.adzuna.in/details/5988869393?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5988869388",
+            "title": "BI/Data Analyst - Power Platform",
+            "company": "Eurofins GSC IT DC",
+            "url": "https://www.adzuna.in/details/5988869388?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5964494066",
+            "title": "Clinical Data Analyst",
+            "company": "HyrHub",
+            "url": "https://www.adzuna.in/details/5964494066?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5986177203",
+            "title": "(Senior) Data Analyst",
+            "company": "Euromonitor",
+            "url": "https://www.adzuna.in/details/5986177203?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5963084588",
+            "title": "Senior Clinical Data Analyst",
+            "company": "HyrHub",
+            "url": "https://www.adzuna.in/details/5963084588?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5975254354",
+            "title": "Blockchain Reference Data Analyst",
+            "company": "Lukka",
+            "url": "https://www.adzuna.in/details/5975254354?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5967974292",
+            "title": "Business Analyst Data Analyst JobID JC0015828",
+            "company": "WLEN WorldJobs LLP",
+            "url": "https://www.adzuna.in/details/5967974292?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5993356835",
+            "title": "Senior Data Analyst, Ingredients (6 Months Fixed Contract)",
+            "company": "Euromonitor",
+            "url": "https://www.adzuna.in/details/5993356835?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "skill": "Business Intelligence",
+        "count": 3,
+        "percentage": 7.5,
+        "evidence": [
+          {
+            "job_id": "5988869393",
+            "title": "Senior Data Analyst",
+            "company": "Eurofins GSC IT DC",
+            "url": "https://www.adzuna.in/details/5988869393?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5982438950",
+            "title": "Data Analyst",
+            "company": "IBM",
+            "url": "https://www.adzuna.in/details/5982438950?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5988869388",
+            "title": "BI/Data Analyst - Power Platform",
+            "company": "Eurofins GSC IT DC",
+            "url": "https://www.adzuna.in/details/5988869388?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "skill": "Business Analysis",
+        "count": 3,
+        "percentage": 7.5,
+        "evidence": [
+          {
+            "job_id": "5964494066",
+            "title": "Clinical Data Analyst",
+            "company": "HyrHub",
+            "url": "https://www.adzuna.in/details/5964494066?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5963084588",
+            "title": "Senior Clinical Data Analyst",
+            "company": "HyrHub",
+            "url": "https://www.adzuna.in/details/5963084588?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5967974292",
+            "title": "Business Analyst Data Analyst JobID JC0015828",
+            "company": "WLEN WorldJobs LLP",
+            "url": "https://www.adzuna.in/details/5967974292?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "skill": "SQL",
+        "count": 2,
+        "percentage": 5.0,
+        "evidence": [
+          {
+            "job_id": "5983734064",
+            "title": "Data Analyst",
+            "company": "Smiths Detection",
+            "url": "https://www.adzuna.in/details/5983734064?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5996767200",
+            "title": "Senior Data Analyst",
+            "company": "Smiths Detection",
+            "url": "https://www.adzuna.in/details/5996767200?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "skill": "Power BI",
+        "count": 2,
+        "percentage": 5.0,
+        "evidence": [
+          {
+            "job_id": "5983734064",
+            "title": "Data Analyst",
+            "company": "Smiths Detection",
+            "url": "https://www.adzuna.in/details/5983734064?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5996767200",
+            "title": "Senior Data Analyst",
+            "company": "Smiths Detection",
+            "url": "https://www.adzuna.in/details/5996767200?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "skill": "Data Modeling",
+        "count": 2,
+        "percentage": 5.0,
+        "evidence": [
+          {
+            "job_id": "5996767200",
+            "title": "Senior Data Analyst",
+            "company": "Smiths Detection",
+            "url": "https://www.adzuna.in/details/5996767200?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5983333533",
+            "title": "DATA ANALYST L3",
+            "company": "Wipro",
+            "url": "https://www.adzuna.in/details/5983333533?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "skill": "Artificial Intelligence",
+        "count": 2,
+        "percentage": 5.0,
+        "evidence": [
+          {
+            "job_id": "5988869393",
+            "title": "Senior Data Analyst",
+            "company": "Eurofins GSC IT DC",
+            "url": "https://www.adzuna.in/details/5988869393?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5988869388",
+            "title": "BI/Data Analyst - Power Platform",
+            "company": "Eurofins GSC IT DC",
+            "url": "https://www.adzuna.in/details/5988869388?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "skill": "intelligent automation",
+        "count": 2,
+        "percentage": 5.0,
+        "evidence": [
+          {
+            "job_id": "5988869393",
+            "title": "Senior Data Analyst",
+            "company": "Eurofins GSC IT DC",
+            "url": "https://www.adzuna.in/details/5988869393?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5988869388",
+            "title": "BI/Data Analyst - Power Platform",
+            "company": "Eurofins GSC IT DC",
+            "url": "https://www.adzuna.in/details/5988869388?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "skill": "application development",
+        "count": 2,
+        "percentage": 5.0,
+        "evidence": [
+          {
+            "job_id": "5988869393",
+            "title": "Senior Data Analyst",
+            "company": "Eurofins GSC IT DC",
+            "url": "https://www.adzuna.in/details/5988869393?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5988869388",
+            "title": "BI/Data Analyst - Power Platform",
+            "company": "Eurofins GSC IT DC",
+            "url": "https://www.adzuna.in/details/5988869388?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "skill": "clinical data analysis",
+        "count": 2,
+        "percentage": 5.0,
+        "evidence": [
+          {
+            "job_id": "5964494066",
+            "title": "Clinical Data Analyst",
+            "company": "HyrHub",
+            "url": "https://www.adzuna.in/details/5964494066?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5963084588",
+            "title": "Senior Clinical Data Analyst",
+            "company": "HyrHub",
+            "url": "https://www.adzuna.in/details/5963084588?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "skill": "Data Warehousing",
+        "count": 2,
+        "percentage": 5.0,
+        "evidence": [
+          {
+            "job_id": "5983333533",
+            "title": "DATA ANALYST L3",
+            "company": "Wipro",
+            "url": "https://www.adzuna.in/details/5983333533?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5984919007",
+            "title": "Product Development Data Analyst and Client Reporting Specialist, Assistant Vice President",
+            "company": "State Street",
+            "url": "https://www.adzuna.in/details/5984919007?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "skill": "Data Science",
+        "count": 2,
+        "percentage": 5.0,
+        "evidence": [
+          {
+            "job_id": "5996252513",
+            "title": "Data Analyst II",
+            "company": "MiQ",
+            "url": "https://www.adzuna.in/details/5996252513?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5975254354",
+            "title": "Blockchain Reference Data Analyst",
+            "company": "Lukka",
+            "url": "https://www.adzuna.in/details/5975254354?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "skill": "analytics",
+        "count": 2,
+        "percentage": 5.0,
+        "evidence": [
+          {
+            "job_id": "5996926719",
+            "title": "Lead, Digital Governance and IT Data Analyst",
+            "company": "Schneider Electric",
+            "url": "https://www.adzuna.in/details/5996926719?utm_medium=api&utm_source=754d6281"
+          },
+          {
+            "job_id": "5996255177",
+            "title": "Salesforce Data & Reporting Analyst",
+            "company": "Cushman & Wakefield",
+            "url": "https://www.adzuna.in/details/5996255177?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "skill": "DAX",
+        "count": 1,
+        "percentage": 2.5,
+        "evidence": [
+          {
+            "job_id": "5983734064",
+            "title": "Data Analyst",
+            "company": "Smiths Detection",
+            "url": "https://www.adzuna.in/details/5983734064?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "skill": "Power Query",
+        "count": 1,
+        "percentage": 2.5,
+        "evidence": [
+          {
+            "job_id": "5983734064",
+            "title": "Data Analyst",
+            "company": "Smiths Detection",
+            "url": "https://www.adzuna.in/details/5983734064?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "skill": "ecl computation",
+        "count": 1,
+        "percentage": 2.5,
+        "evidence": [
+          {
+            "job_id": "5987233012",
+            "title": "Sr. Data Analyst",
+            "company": "Time Hack Consulting",
+            "url": "https://www.adzuna.in/details/5987233012?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "skill": "ind as 109",
+        "count": 1,
+        "percentage": 2.5,
+        "evidence": [
+          {
+            "job_id": "5987233012",
+            "title": "Sr. Data Analyst",
+            "company": "Time Hack Consulting",
+            "url": "https://www.adzuna.in/details/5987233012?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "skill": "Data Engineering",
+        "count": 1,
+        "percentage": 2.5,
+        "evidence": [
+          {
+            "job_id": "5996767200",
+            "title": "Senior Data Analyst",
+            "company": "Smiths Detection",
+            "url": "https://www.adzuna.in/details/5996767200?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "skill": "sap",
+        "count": 1,
+        "percentage": 2.5,
+        "evidence": [
+          {
+            "job_id": "5972408749",
+            "title": "Data Analyst",
+            "company": "Aditi Tech Consulting Private Limited",
+            "url": "https://www.adzuna.in/details/5972408749?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      },
+      {
+        "skill": "data quality",
+        "count": 1,
+        "percentage": 2.5,
+        "evidence": [
+          {
+            "job_id": "5972408749",
+            "title": "Data Analyst",
+            "company": "Aditi Tech Consulting Private Limited",
+            "url": "https://www.adzuna.in/details/5972408749?utm_medium=api&utm_source=754d6281"
+          }
+        ]
+      }
+    ],
+    "errors": [],
+    "postings_with_skills": 21,
+    "empty_skill_postings": 19,
+    "skill_coverage": 0.525,
+    "source_description_type": "snippet",
+    "limitations": [
+      "Adzuna provides partial job descriptions.",
+      "Skill frequencies reflect mentions in available snippets.",
+      "Absence of a skill does not mean it is not required.",
+      "Skill frequencies may underestimate actual market demand."
+    ]
+  },
+  "insights": [
+    {
+      "category": "Demand",
+      "finding": "40 relevant postings across 34 employers.",
+      "confidence": "High",
+      "evidence_count": 40,
+      "rationale": "There were 40 total job postings identified in the last 30 days, with 15 of those appearing in the most recent 7-day period. Top hiring organizations include Eurofins GSC IT DC, Smiths Detection, HyrHub, Euromonitor, and Labcorp, though no single employer dominates the volume."
+    },
+    {
+      "category": "Compensation",
+      "finding": "5 postings contain disclosed salary values; 0 could be normalized.",
+      "confidence": "Low",
+      "evidence_count": 0,
+      "rationale": "Salary data is currently unavailable for this role, as only 12.5% of job descriptions included compensation information, resulting in zero usable salary data points for analysis."
+    },
+    {
+      "category": "Skills",
+      "finding": "Skill extraction processed 40 postings.",
+      "confidence": "Low",
+      "evidence_count": 21,
+      "rationale": "Based on the provided job description snippets, the most frequently mentioned skills include Data Analysis, Business Intelligence, and Business Analysis. Technical proficiencies such as SQL, Power BI, Data Modeling, Artificial Intelligence, and intelligent automation were also noted as observed mentions."
+    }
+  ],
+  "recommendations": {
+    "recommended_title": "Data Analyst",
+    "salary_currency": "INR",
+    "salary_period": "annual",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_guidance": "Insufficient verified salary observations to recommend a reliable compensation range. Obtain additional salary benchmarks.",
+    "recommended_skills": [
+      "Data Analysis",
+      "Business Intelligence",
+      "Business Analysis",
+      "SQL",
+      "Power BI"
+    ]
+  },
+  "hiring_outlook": {
+    "classification": "Competitive",
+    "confidence": "Low",
+    "rationale": "This assessment is provisional as data regarding candidate supply and time-to-fill metrics are unavailable. The outlook reflects the active posting environment where multiple employers are simultaneously seeking similar skill sets."
+  },
+  "run_notes": {
+    "questions": [],
+    "answers": {},
+    "search_plan": {
+      "search_query": "Data Analyst",
+      "title_variants": [
+        "Business Intelligence Analyst",
+        "Reporting Analyst",
+        "Data Analytics Specialist",
+        "Junior Data Analyst",
+        "Senior Data Analyst"
+      ],
+      "location": "Bangalore",
+      "country_code": "in",
+      "currency": "INR",
+      "target_postings": 50,
+      "date_range_days": 30,
+      "rationale": "The search focuses on core data analysis roles in Bangalore to capture a representative sample of the local market for data professionals, including common variations like BI and reporting roles."
+    },
+    "raw_postings": 63,
+    "rejected_postings": 22,
+    "duplicates_removed": 1,
+    "unique_postings": 40,
+    "retry_count": 0,
+    "search_history": [
+      {
+        "query": "Data Analyst",
+        "location": "Bangalore",
+        "country": "in",
+        "page": 1,
+        "api_matching_count": 63,
+        "raw_fetched": 50,
+        "relevant_fetched": 41,
+        "duplicates_removed": 1,
+        "unique_total": 40
+      },
+      {
+        "query": "Data Analyst",
+        "location": "Bangalore",
+        "country": "in",
+        "page": 2,
+        "api_matching_count": 63,
+        "raw_fetched": 13,
+        "relevant_fetched": 0,
+        "duplicates_removed": 0,
+        "unique_total": 40
+      }
+    ],
+    "notes": [
+      "Search plan created: {'search_query': 'Data Analyst', 'title_variants': ['Business Intelligence Analyst', 'Reporting Analyst', 'Data Analytics Specialist', 'Junior Data Analyst', 'Senior Data Analyst'], 'location': 'Bangalore', 'country_code': 'in', 'currency': 'INR', 'target_postings': 50, 'date_range_days': 30, 'rationale': 'The search focuses on core data analysis roles in Bangalore to capture a representative sample of the local market for data professionals, including common variations like BI and reporting roles.'}",
+      "Search query: Data Analyst",
+      "Unique relevant postings: 40",
+      "Analyzed 40 unique relevant postings.",
+      "Identified 34 employers.",
+      "Salary disclosed in 5 postings.",
+      "Usable normalized salaries: 0.",
+      "Skill extraction succeeded for 40 postings."
+    ],
+    "errors": []
+  },
+  "limitations": [
+    "The sample is not a complete census of the labour market.",
+    "Adzuna returns partial job descriptions.",
+    "Skill frequencies represent observed mentions.",
+    "Candidate availability and hiring difficulty are not directly measured.",
+    "Salary estimates exclude predicted salaries and unverified pay periods.",
+    "Confidence labels are rule-based heuristics.",
+    "No salaries could be normalized to a verified annual period."
+  ]
+}

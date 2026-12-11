@@ -1,0 +1,26 @@
+[
+  {
+    "attempt": 1,
+    "questions": [
+      "What type of engineer are you hiring for?",
+      "Should I search across Texas or focus on a particular city?"
+    ],
+    "answers": {
+      "role": "Any",
+      "location": "Not sure"
+    },
+    "resolved": false
+  },
+  {
+    "attempt": 2,
+    "questions": [
+      "What type of engineer are you hiring for?",
+      "Should I search across Texas or focus on a particular city?"
+    ],
+    "answers": {
+      "role": "Software Engineer",
+      "location": "Austin, Texas, USA"
+    },
+    "resolved": true
+  }
+]
