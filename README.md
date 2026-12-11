@@ -12,6 +12,10 @@ Talent Market Scout automates this research process by gathering real job advert
 
 The agent intelligently identifies ambiguous hiring requests and pauses for clarification before continuing its research.
 
+## Live Demo
+
+[Launch Talent Market Scout](https://talent-market-scout.streamlit.app/)
+
 ## Key Features
 
 - Human-in-the-loop clarification using LangGraph interrupts.
