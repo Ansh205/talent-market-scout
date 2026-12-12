@@ -12,7 +12,7 @@ from langchain_core.messages import (
     SystemMessage,
     HumanMessage
 )
-
+from llm_utils import invoke_structured
 class JobSkillExtraction(BaseModel):
 
     posting_index: int = Field(
@@ -489,9 +489,9 @@ def analyze_skills(llm, jobs, batch_size=25):
     postings_with_skills = 0
     empty_skill_postings = 0
 
-    structured_llm = llm.with_structured_output(
-        SkillBatchResult
-    )
+    #structured_llm = llm.with_structured_output(
+    #    SkillBatchResult
+    #)
 
     for start in range(0, len(jobs), batch_size):
 
@@ -516,7 +516,9 @@ def analyze_skills(llm, jobs, batch_size=25):
 
         try:
 
-            result = structured_llm.invoke([
+            result = invoke_structured(
+                llm,
+                SkillBatchResult,[
                 SystemMessage(content="""
 You are a talent-market skill extraction system.
 
@@ -543,7 +545,7 @@ Rules:
                         ensure_ascii=False
                     )
                 )
-            ])
+                ],max_attempts=3)
 
             valid_indices = {
                 item["posting_index"]

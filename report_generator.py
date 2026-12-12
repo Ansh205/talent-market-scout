@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 import json
-
+from llm_utils import invoke_structured
 from datetime import datetime, timezone
 
 Confidence = Literal["High", "Medium", "Low"]
@@ -252,9 +252,17 @@ Rules:
 
     try:
 
-        narrative = llm.with_structured_output(
-            ReportNarrative
-        ).invoke(prompt)
+        #narrative = llm.with_structured_output(
+        #    ReportNarrative
+        #).invoke(prompt)
+
+
+        narrative = invoke_structured(
+        llm=llm,
+        schema=ReportNarrative,
+        prompt=prompt,
+        max_attempts=3
+        )
 
         if narrative is None:
             raise ValueError("Empty narrative")

@@ -5,7 +5,7 @@ import statistics
 from collections import Counter
 from datetime import datetime, timezone
 from typing import TypedDict, Optional, Any
-
+from llm_utils import invoke_structured
 import requests
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
@@ -711,9 +711,15 @@ def plan_search_node(state: AgentState):
     Prefer precision over the number of title variants.
     """
 
-    plan = llm.with_structured_output(
-        SearchPlan
-    ).invoke(prompt)
+    #plan = llm.with_structured_output(
+    #    SearchPlan
+    #).invoke(prompt)
+    plan = invoke_structured(
+    llm=llm,
+    schema=SearchPlan,
+    prompt=prompt,
+    max_attempts=3
+)
 
     if plan.country_code not in SUPPORTED_COUNTRIES:
         raise ValueError(
