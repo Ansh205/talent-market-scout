@@ -283,7 +283,7 @@ if st.session_state.execution_error:
 result = st.session_state.agent_result
 
 
-# ==========================================
+## ==========================================
 # HUMAN-IN-THE-LOOP
 # ==========================================
 
@@ -291,65 +291,223 @@ if result and result.get("__interrupt__"):
 
     payload = result["__interrupt__"][0].value
 
-    questions = payload.get("questions", [])
+    interrupt_type = payload.get(
+        "type",
+        "clarification"
+    )
 
     st.divider()
 
-    st.subheader("Additional Details Required")
+    # ======================================
+    # HITL 1: CLARIFICATION
+    # ======================================
 
-    st.warning(
-        payload.get(
-            "message",
-            "Please clarify your hiring request."
+    if interrupt_type == "clarification":
+
+        questions = payload.get("questions", [])
+
+        st.subheader(
+            "Additional Details Required"
         )
-    )
 
-    attempt = result.get(
-        "clarification_attempts", 0
-    )
+        st.warning(
+            payload.get(
+                "message",
+                "Please clarify your hiring request."
+            )
+        )
 
-    st.caption(
-        f"Clarification attempt {attempt + 1} of 3"
-    )
+        attempt = result.get(
+            "clarification_attempts", 0
+        )
 
-    with st.form(
-        f"clarification_form_"
-        f"{st.session_state.thread_id}_{attempt}"
-    ):
+        st.caption(
+            f"Clarification attempt {attempt + 1} of 3"
+        )
 
-        answers = {}
-
-        for index, question in enumerate(
-            questions, start=1
+        with st.form(
+            f"clarification_form_"
+            f"{st.session_state.thread_id}_{attempt}"
         ):
 
-            answers[f"answer_{index}"] = (
-                st.text_input(
-                    question,
-                    key=(
-                        f"answer_"
-                        f"{st.session_state.thread_id}_"
-                        f"{attempt}_{index}"
+            answers = {}
+
+            for index, question in enumerate(
+                questions,
+                start=1
+            ):
+
+                answers[f"answer_{index}"] = (
+                    st.text_input(
+                        question,
+                        key=(
+                            f"answer_"
+                            f"{st.session_state.thread_id}_"
+                            f"{attempt}_{index}"
+                        )
                     )
                 )
+
+            resume = st.form_submit_button(
+                "Continue Analysis",
+                type="primary",
+                width="stretch"
             )
 
-        resume = st.form_submit_button(
-            "Continue Analysis",
-            type="primary",
-            use_container_width=True
+        if resume:
+
+            with st.spinner(
+                "Resuming the agent..."
+            ):
+
+                resume_agent(answers)
+
+            st.rerun()
+
+    # ======================================
+    # HITL 2: SEARCH PLAN APPROVAL
+    # ======================================
+
+    elif interrupt_type == "plan_approval":
+
+        st.subheader(
+            "Review Your Search Plan"
         )
 
-    if resume:
+        st.info(
+            "The agent has generated a search plan. "
+            "Review or edit it before fetching jobs."
+        )
 
-        with st.spinner(
-            "Resuming the agent..."
+        plan = payload["search_plan"]
+
+        col1, col2, col3 = st.columns(3)
+
+        col1.metric(
+            "Location",
+            plan["location"]
+        )
+
+        col2.metric(
+            "Country",
+            plan["country_code"].upper()
+        )
+
+        col3.metric(
+            "Currency",
+            plan["currency"]
+        )
+
+        st.write("**Search strategy rationale**")
+
+        st.write(plan.get("rationale", ""))
+
+        with st.form(
+            f"plan_approval_"
+            f"{st.session_state.thread_id}"
         ):
 
-            resume_agent(answers)
+            search_query = st.text_input(
+                "Primary search query",
+                value=plan["search_query"]
+            )
 
-        st.rerun()
+            title_variants = st.text_area(
+                "Related job titles",
+                value="\n".join(
+                    plan["title_variants"]
+                ),
+                help="Enter one job title per line."
+            )
 
+            col1, col2 = st.columns(2)
+
+            with col1:
+
+                date_range = st.number_input(
+                    "Search date range (days)",
+                    min_value=1,
+                    max_value=90,
+                    value=int(
+                        plan["date_range_days"]
+                    ),
+                    step=1
+                )
+
+            with col2:
+
+                target_postings = st.number_input(
+                    "Target job postings",
+                    min_value=1,
+                    max_value=300,
+                    value=int(
+                        plan["target_postings"]
+                    ),
+                    step=1
+                )
+
+            st.caption(
+                "The agent may broaden the approved "
+                "search using related titles and a "
+                "longer date range if too few "
+                "relevant postings are available."
+            )
+
+            approve = st.form_submit_button(
+                "Approve Plan and Fetch Jobs",
+                type="primary",
+                width="stretch"
+            )
+
+        if approve:
+
+            if not search_query.strip():
+
+                st.error(
+                    "Search query cannot be empty."
+                )
+
+            else:
+
+                edited_plan = {
+                    "search_query": (
+                        search_query.strip()
+                    ),
+
+                    "title_variants": [
+                        title.strip()
+                        for title in (
+                            title_variants.splitlines()
+                        )
+                        if title.strip()
+                    ],
+
+                    "date_range_days": int(
+                        date_range
+                    ),
+
+                    "target_postings": int(
+                        target_postings
+                    )
+                }
+
+                with st.spinner(
+                    "Fetching jobs using the "
+                    "approved search plan..."
+                ):
+
+                    resume_agent({
+                        "approved": True,
+                        "edits": edited_plan
+                    })
+
+                st.rerun()
+
+    else:
+
+        st.error(
+            "Unrecognized agent interrupt."
+        )
 
 # ==========================================
 # FAILED CLARIFICATION

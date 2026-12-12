@@ -151,6 +151,9 @@ class AgentState(TypedDict, total=False):
     clarification_attempts: int
     clarification_history: list[dict]
     location_confirmed: bool
+    plan_approved: bool
+    original_search_plan: dict
+    approved_search_plan: dict
 
 
 
@@ -439,7 +442,10 @@ def intake_node(state: AgentState):
         "clarification_attempts": 0,
         "clarification_history": [],
         "clarification_answers": {},
-        "location_confirmed": False
+        "location_confirmed": False,
+        "plan_approved": False,
+        "original_search_plan": {},
+        "approved_search_plan": {}
     }
 
 def route_after_intake(state: AgentState):
@@ -741,6 +747,118 @@ def plan_search_node(state: AgentState):
         ]
     }
 
+def approve_plan_node(state: AgentState):
+
+    original_plan = dict(state["search_plan"])
+
+    response = interrupt({
+        "type": "plan_approval",
+        "message": (
+            "Review or edit the search plan "
+            "before fetching job postings."
+        ),
+        "search_plan": original_plan
+    })
+
+    if not isinstance(response, dict):
+        raise ValueError(
+            "Invalid search plan approval response."
+        )
+
+    if response.get("approved") is not True:
+        raise ValueError(
+            "Search plan was not approved."
+        )
+
+    edits = response.get("edits", {})
+
+    if not isinstance(edits, dict):
+        raise ValueError("Invalid search plan edits.")
+
+    allowed_fields = {
+        "search_query",
+        "title_variants",
+        "date_range_days",
+        "target_postings"
+    }
+
+    updated_plan = {
+        **original_plan,
+        **{
+            key: value
+            for key, value in edits.items()
+            if key in allowed_fields
+        }
+    }
+
+    # Validate the edited plan using Pydantic.
+    validated_plan = SearchPlan.model_validate(
+        updated_plan
+    )
+
+    validated_plan.search_query = (
+        validated_plan.search_query.strip()
+    )
+
+    if not validated_plan.search_query:
+        raise ValueError(
+            "Search query cannot be empty."
+        )
+
+    validated_plan.title_variants = list(
+        dict.fromkeys(
+            title.strip()
+            for title in validated_plan.title_variants
+            if title.strip()
+        )
+    )
+
+    # Include the approved primary query in
+    # the relevance-filtering strategy.
+    if validated_plan.search_query not in (
+        validated_plan.title_variants
+    ):
+        validated_plan.title_variants.insert(
+            0,
+            validated_plan.search_query
+        )
+
+    final_plan = validated_plan.model_dump()
+
+    notes = list(state.get("run_notes") or [])
+
+    notes.append(
+        "Search plan reviewed and approved by user."
+    )
+
+    notes.append(
+        f"Approved search plan: {final_plan}"
+    )
+
+    print("\n--- SEARCH PLAN APPROVED ---")
+
+    print(
+        json.dumps(
+            final_plan,
+            indent=2,
+            ensure_ascii=False
+        )
+    )
+
+    return {
+        "original_search_plan": original_plan,
+        "approved_search_plan": final_plan,
+        "search_plan": final_plan,
+        "search_query": validated_plan.search_query,
+        "country_code": validated_plan.country_code,
+        "source_currency": validated_plan.currency,
+        "plan_approved": True,
+        "min_postings": min(
+            30,
+            validated_plan.target_postings
+        ),
+        "run_notes": notes
+    }
 
 def normalize_title(title: str) -> str:
 
@@ -928,8 +1046,8 @@ def fetch_node(state: AgentState):
             args.get("query", query)
         ).lower().strip()
 
-        if selected_query not in allowed_queries:
-            args["query"] = query
+        #if selected_query not in allowed_queries:
+        args["query"] = query
 
         # Fetch up to six pages per search attempt.
         max_pages = 6
@@ -1257,6 +1375,7 @@ def build_graph():
         "clarification_failed",
         clarification_failed_node
     )
+    builder.add_node("approve_plan",approve_plan_node)
 
     builder.add_edge(START, "intake")
     builder.add_conditional_edges("intake", route_after_intake,
@@ -1273,7 +1392,9 @@ def build_graph():
 )
 
     builder.add_edge("clarification_failed", END)
-    builder.add_edge("plan_search", "fetch_postings")
+    builder.add_edge("plan_search","approve_plan")
+
+    builder.add_edge("approve_plan", "fetch_postings")
     builder.add_conditional_edges("fetch_postings", route_after_fetch,
                                   {"broaden_search": "broaden_search", "analyse_market": "analyse_market"})
     builder.add_edge("broaden_search", "fetch_postings")

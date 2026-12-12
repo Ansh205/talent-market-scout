@@ -480,6 +480,14 @@ Rules:
                 "search_history", []
             ),
             "notes": state.get("run_notes", []),
+            "plan_approved": state.get(
+                "plan_approved", False),
+
+            "original_search_plan": state.get(
+                "original_search_plan", {}),
+
+            "approved_search_plan": state.get(
+                "approved_search_plan", {}),
             "errors": errors
         },
 
