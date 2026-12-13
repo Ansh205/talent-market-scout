@@ -1,39 +1,23 @@
-# Talent Market Scout Agent — Technical Write-up
+# Talent Market Scout — Technical Write-up
 
-**Author:** Ansh Bansal
+**Ansh Bansal | Joveo AI Enablement Intern Technical Assessment**
 
-## 1. Architecture and Design Decisions
+## Architecture and design decisions
 
-I built Talent Market Scout using LangGraph and LangChain to convert hiring requests into structured market intelligence briefs using real job postings from the Adzuna API.
+Talent Market Scout converts recruiter requests into structured talent market briefs. I used LangGraph StateGraph to make the workflow explicit and controllable, rather than relying on an unconstrained conversational agent. Typed state carries hiring preferences, search plans, postings, analytical results and execution notes. Gemini generates structured plans, extracts skills and produces report narratives; Pydantic validates outputs. Adzuna supplies live job advertisements through a LangChain tool. Deterministic Python calculations handle demand, compensation and aggregation to reduce numerical hallucinations.
 
-I chose LangGraph because the workflow requires explicit state management, conditional decisions and the ability to pause and resume execution. The graph separates intake, clarification, search planning, job retrieval, search broadening, market analysis and report generation into independent nodes.
+## Human-in-the-loop workflow
 
-A typed AgentState stores hiring preferences, clarification history, search parameters, retrieved postings, retry counters, analysis results and execution notes.
+Clear requests proceed directly to planning; ambiguous requests pause using `interrupt()` for targeted questions. A second pause allows recruiters to approve or edit the search plan before fetching jobs. `Command(resume=...)` and MemorySaver preserve execution state across pauses using the same thread ID. Conditional routing limits unresolved clarification attempts and search broadening. Separate thread IDs isolate new requests. LangGraph InMemoryStore retains optional recruiter preferences across threads within the current application session, with explicit inputs taking precedence and a clear-memory control.
 
-Google Gemini is used for search planning, tool calling, skill extraction and report narratives. Numerical calculations such as posting counts, salary percentiles and skill frequencies are handled programmatically to reduce numerical hallucinations. Pydantic models enforce the structure of the final report.
+## Analysis and scalability
 
-## 2. Human-in-the-Loop
+Relevant postings are filtered and deduplicated before analysis. Demand statistics summarize posting recency and employers. Compensation statistics use disclosed salaries with known pay periods, normalized to annual amounts in the source currency. Skills are normalized and counted once per posting. For datasets larger than 200 postings, LangGraph Send dispatches batches of 25 to parallel workers, and a state reducer collects results for global aggregation. Concurrency is configurable to accommodate API quotas. The Streamlit interface exposes structured insights, evidence counts, confidence labels, recommendations, run notes and downloadable JSON and Markdown reports.
 
-The agent checks whether the role and location are sufficiently specific before performing a search. Ambiguous requests trigger an interrupt containing targeted clarification questions.
+## Failure handling and limitations
 
-LangGraph MemorySaver preserves the execution state, and Command(resume=...) continues the interrupted workflow using the same thread ID. Vague answers trigger additional clarification, with a maximum of three unsuccessful attempts.
+The workflow bounds search broadening to two attempts, handles API failures, retries malformed structured LLM outputs and accounts for failed skill batches. Missing or unverifiable salary data is reported rather than estimated without evidence. Adzuna snippets can underestimate skill frequency; seniority and work-mode filtering are incomplete, and currency conversion is not implemented. Hiring outlook is directional because candidate supply and time-to-fill are unavailable. In-memory preferences do not survive server restarts. Synthetic parallel tests exercise orchestration and aggregation, but do not establish live API speedup.
 
-Every new hiring request receives a unique thread ID to isolate execution states. Clear requests bypass clarification and proceed directly to search planning.
+## Next steps
 
-## 3. Failure Modes and Limitations
-
-The agent handles insufficient postings through a bounded search-broadening loop. API failures are captured and reported rather than exposing credentials or crashing unnecessarily.
-
-One major limitation is incomplete source data. Adzuna returns partial job descriptions and does not consistently provide verified salary-period metadata. Although the salary normalization logic supports multiple pay periods, neither included sample contains sufficient verified salary observations to produce a reliable compensation range.
-
-Skill extraction may miss requirements absent from description snippets. Seniority and work-mode filtering are incomplete, and currency conversion is not implemented.
-
-Hiring outlook is a directional assessment rather than a verified measurement of hiring difficulty because the available data does not include candidate supply or time-to-fill metrics. Confidence thresholds are heuristic, and LLM-generated narratives may still contain inaccuracies.
-
-## 4. Future Improvements
-
-With additional time, I would integrate supplementary job and salary data sources, improve preference-based filtering, strengthen evidence validation and introduce parallel batch processing using LangGraph Send.
-
-I would also replace in-memory checkpointing with persistent storage and introduce long-term user preference memory.
-
-My main priority in this implementation was to deliver a working, explainable agent with reliable human-in-the-loop execution, bounded retries and transparent reporting of data limitations rather than adding unnecessary complexity.
+With more time, I would add authenticated durable memory, stronger relevance and work-mode filters, verified salary-period metadata and currency conversion, candidate-supply evidence, global API rate limiting and live performance benchmarks. These changes would improve analytical reliability and production readiness without changing the core graph design.

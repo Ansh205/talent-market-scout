@@ -1,271 +1,147 @@
-# Talent Market Scout Agent
+# Talent Market Scout
 
-An AI-powered, human-in-the-loop talent market intelligence agent that transforms hiring requests into structured, evidence-backed market briefs using real job postings.
+An AI-powered talent market intelligence agent built for the Joveo AI Enablement Intern technical assessment. It turns hiring requests into evidence-based market briefs using live job advertisements, structured LLM outputs and human-in-the-loop workflows.
 
-Built with LangGraph, LangChain, Google Gemini, Adzuna and Streamlit.
+## Features
 
-## Overview
-
-Recruiters and hiring managers need to understand hiring demand, compensation trends, employer competition and relevant skills before launching recruitment campaigns.
-
-Talent Market Scout automates this research process by gathering real job advertisements, analyzing market evidence and generating structured hiring recommendations.
-
-The agent intelligently identifies ambiguous hiring requests and pauses for clarification before continuing its research.
-
-## Live Demo
-
-[Launch Talent Market Scout](https://talent-market-scout.streamlit.app/)
-
-## Key Features
-
-- Human-in-the-loop clarification using LangGraph interrupts.
-- Checkpoint-based execution and thread isolation.
-- Dynamic search planning using Google Gemini.
-- Real-time job retrieval through the Adzuna Jobs API.
-- Job relevance filtering and deduplication.
-- Automatic search broadening with a maximum of two retries.
-- Demand analysis and identification of top hiring employers.
-- Salary normalization and compensation analysis.
-- Batched skill extraction and skill synonym normalization.
-- Confidence-based market insights.
-- Pydantic-validated structured reports.
-- Interactive Streamlit dashboard.
-- Downloadable JSON and Markdown reports.
-- Graceful handling of insufficient data and API failures.
-
-## Technology Stack
-
-| Component | Technology |
-|---|---|
-| Agent orchestration | LangGraph |
-| LLM integration | LangChain |
-| Language model | Google Gemini |
-| Job data source | Adzuna Jobs API |
-| Structured output | Pydantic |
-| Frontend | Streamlit |
-| Data visualization | Pandas and Streamlit |
-| Programming language | Python |
-| Checkpointing | LangGraph MemorySaver |
+- Hiring request intake and targeted clarification for ambiguous requests.
+- Editable search plan with a second human approval pause.
+- Live Adzuna job search through a LangChain tool, relevance filtering and deduplication.
+- Automatic search broadening, limited to two attempts.
+- Demand, employer, compensation and skill analysis.
+- Sequential skill extraction for up to 200 postings; dynamic parallel batches using LangGraph Send for larger datasets.
+- Structured-output validation and bounded LLM retries.
+- Session-scoped cross-thread recruiter preferences using LangGraph InMemoryStore.
+- Streamlit interface with JSON and Markdown report downloads.
 
 ## Architecture
 
-The application uses a typed LangGraph StateGraph with explicit nodes and conditional routing.
-
-View the complete [agent architecture](docs/architecture.md).
-
-### Agent Workflow
-
-1. **Intake:** Accept the hiring role, location and optional preferences.
-2. **Clarification:** Determine whether the request is sufficiently specific. Pause ambiguous requests using `interrupt()`.
-3. **Search Planning:** Generate relevant job-title variants, geographic parameters, date ranges and retrieval targets.
-4. **Job Retrieval:** Use an LLM-bound LangChain tool to retrieve real job advertisements from Adzuna.
-5. **Search Broadening:** Broaden the search when insufficient relevant postings are retrieved, with at most two retries.
-6. **Market Analysis:** Analyze hiring demand, employers, compensation and observed skills.
-7. **Report Generation:** Produce a structured market brief using Pydantic models and export it as JSON and Markdown.
-
-## Human-in-the-Loop
-
-The agent pauses when essential hiring information is ambiguous.
-
-For example:
-
-**Initial request:** Engineer, Texas
-
-**Clarifying questions:**
-
-- What type of engineer are you hiring for?
-- Should I search across Texas or focus on a particular city?
-
-The graph pauses using `interrupt()` and preserves its execution state through MemorySaver.
-
-After the user provides answers, execution resumes using `Command(resume=...)` with the same thread ID.
-
-Vague answers trigger additional clarification. The agent terminates gracefully after three unsuccessful clarification attempts.
-
-Each new hiring request receives a unique thread ID to prevent previous requests from affecting new analyses.
-
-## Market Analysis
-
-### Demand
-
-- Number of unique relevant postings.
-- Recent posting counts.
-- Number of unique employers.
-- Top hiring employers.
-
-These metrics describe the retrieved sample rather than the entire labour market.
-
-### Compensation
-
-- Salary disclosure rate.
-- Median normalized salary.
-- 25th and 75th salary percentiles.
-- Recommended compensation range when sufficient verified data is available.
-
-Salary observations are normalized to an annual period when reliable pay-period information exists. Predicted salaries and observations with unverified pay periods are excluded.
-
-### Skills
-
-Job descriptions are processed in batches of 25 postings using the LLM.
-
-Skill mentions are normalized, deduplicated within each posting and aggregated across the retrieved sample.
-
-Skill coverage is reported to communicate the completeness of the extracted evidence.
-
-### Confidence
-
-Confidence levels are assigned using rule-based thresholds based on evidence volume and coverage.
-
-- **High:** Stronger evidence within the retrieved sample.
-- **Medium:** Partial or limited evidence.
-- **Low:** Insufficient or uncertain evidence.
-
-These confidence levels are heuristic indicators, not statistically calibrated probabilities.
-
-## Installation and Setup
-
-### Prerequisites
-
-- Python 3.10 or newer.
-- Google Gemini API key.
-- Adzuna application ID and application key.
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/Ansh205/talent-market-scout.git
-cd talent-market-scout
+```mermaid
+flowchart TD
+    START([START]) --> load[Load memory]
+    load --> intake[Intake]
+    intake -->|Clear| plan[Plan search]
+    intake -->|Ambiguous| clarify[Clarification interrupt]
+    clarify -->|Resolved| plan
+    clarify -->|Unresolved| clarify
+    clarify -->|Limit reached| failed[Clarification failed]
+    failed --> END1([END])
+    plan --> approve[Plan approval interrupt]
+    approve --> fetch[Fetch postings]
+    fetch -->|Too few and retries remain| broaden[Broaden search]
+    broaden --> fetch
+    fetch -->|Enough or retries exhausted| analyse[Demand and compensation]
+    analyse -->|200 or fewer| seq[Sequential skills]
+    analyse -->|More than 200| workers[Send: parallel skill workers]
+    workers --> aggregate[Aggregate skills]
+    aggregate --> finalize[Finalize analysis]
+    seq --> finalize
+    finalize --> report[Write market brief]
+    report --> save[Save preferences]
+    save --> END2([END])
 ```
 
-### 2. Create a virtual environment
+The graph uses a typed state, conditional routing and MemorySaver checkpointing. Both human-in-the-loop pauses resume the same thread through `Command(resume=...)`. Each new request receives a new thread ID. Recruiter preferences are stored separately under a session-specific user namespace.
 
-```bash
-python -m venv .venv
-```
+## Technology stack
 
-Windows PowerShell:
+Python, LangGraph, LangChain, Gemini, Adzuna API, Pydantic, Streamlit and pandas.
+
+## Local setup
 
 ```powershell
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-```
-
-Linux or macOS:
-
-```bash
-source .venv/bin/activate
-```
-
-### 3. Install dependencies
-
-```bash
 python -m pip install -r requirements.txt
+Copy-Item .env.example .env
 ```
 
-### 4. Configure environment variables
+Fill in `.env` with your own credentials:
 
-Copy `.env.example` to `.env` and provide your own credentials.
-
-```env
+```dotenv
 GOOGLE_API_KEY=your_google_api_key
 GEMINI_MODEL=gemini-3.1-flash-lite
 ADZUNA_APP_ID=your_adzuna_app_id
 ADZUNA_APP_KEY=your_adzuna_app_key
+MAX_CONCURRENCY=3
 ```
 
-API credentials must never be committed to version control.
+Never commit `.env` or API credentials. Use the hosting platform's secret configuration for deployment.
 
-### 5. Run the application
-
-```bash
+```powershell
 python -m streamlit run app.py
 ```
 
-Open http://localhost:8501 in your browser.
+Open the local URL printed in the terminal.
 
-## Sample Runs
+## Usage
 
-Two actual execution samples are included in the `samples/` directory.
+1. Enter a role and location, with optional seniority, work mode and currency preferences.
+2. Answer clarification questions if the request is ambiguous.
+3. Review, edit and approve the proposed search plan.
+4. Review the resulting demand, compensation, skills, insights and run notes.
+5. Download the JSON or Markdown report.
+6. Optionally save or reuse recruiter preferences; clear saved preferences using the memory controls.
 
-### Sample 1: Clear Request
+Example clear request: **Data Analyst, Bangalore**. Example ambiguous request: **Engineer, Texas**, clarified to **Software Engineer, Austin, Texas, USA**.
 
-**Request:** Data Analyst, Bangalore
+## Analysis methodology
 
-The agent directly generated a search plan without requiring clarification.
+Demand is measured using unique relevant postings, posting recency and employer counts. These are sample statistics, not a census of the entire labour market. Compensation uses disclosed salary values with known periods, normalized to annual amounts in the source country's currency. Median and middle-50% estimates are calculated from usable posting-level salary midpoints. Insufficient evidence is reported rather than replaced with invented figures.
 
-| Metric | Result |
-|---|---:|
-| Relevant unique postings | 40 |
-| Unique employers | 34 |
-| Postings in the last 7 days | 15 |
-| Salary disclosure rate | 12.5% |
-| Skill coverage | 52.5% |
+Skills are extracted from available descriptions, normalized and counted at most once per posting. For more than 200 postings, Send dispatches batches of 25 to worker nodes. A state reducer collects worker results, and aggregation combines counts and evidence before calculating global frequencies. Failed batches are tracked. Concurrency defaults to three per graph invocation. Demand and compensation are calculated globally rather than averaging batch medians.
 
-- [JSON report](samples/clear_request.json)
-- [Markdown report](samples/clear_request.md)
+Reports contain an executive summary, evidence counts, confidence tags, recommendations, a directional hiring outlook and execution notes. Confidence labels are heuristic, not calibrated probabilities.
 
-### Sample 2: Ambiguous Request
+## Main files
 
-**Initial request:** Engineer, Texas
+| File | Responsibility |
+|---|---|
+| `agent.py` | StateGraph, intake, interrupts, planning, search and orchestration |
+| `market_analysis.py` | Demand, compensation and skill analysis |
+| `parallel_analysis.py` | Send dispatch, workers and result aggregation |
+| `llm_utils.py` | Structured-output retries |
+| `memory_manager.py` | Recruiter preference storage, retrieval and deletion |
+| `report_generator.py` | Pydantic report schemas and Markdown rendering |
+| `app.py` | Streamlit interface |
+| `generate_architecture.py` | Architecture diagram generation |
+| `samples/` | Example JSON and Markdown reports and clarification history |
+| `WRITEUP.md` | Technical design write-up |
 
-**Resolved request:** Software Engineer, Austin, Texas, USA
+## Testing
 
-The agent paused for clarification, rejected vague answers and resumed successfully after receiving specific information.
+```powershell
+python -m py_compile agent.py app.py market_analysis.py report_generator.py parallel_analysis.py memory_manager.py llm_utils.py
+python test_llm_retry.py
+python test_plan_approval.py
+python test_parallel_analysis.py
+python test_long_term_memory.py
+```
 
-| Metric | Result |
-|---|---:|
-| Clarification attempts | 2 |
-| Relevant unique postings | 50 |
-| Unique employers | 26 |
-| Postings in the last 7 days | 29 |
-| Salary disclosure rate | 12% |
-| Skill coverage | 50% |
+The parallel test uses synthetic postings and mocked skill extraction to exercise concurrency, aggregation, threshold boundaries and batch failures without consuming live API quota. It is not a benchmark of actual Gemini latency. The memory test exercises separate graph threads, preference precedence, isolation and deletion. Live API availability and actual posting volume vary.
 
-- [JSON report](samples/ambiguous_request.json)
-- [Markdown report](samples/ambiguous_request.md)
+## Sample reports
+
+- [Clear request — Markdown](samples/clear_request.md) / [JSON](samples/clear_request.json)
+- [Ambiguous request — Markdown](samples/ambiguous_request.md) / [JSON](samples/ambiguous_request.json)
 - [Clarification history](samples/ambiguous_questions.txt)
 
-Sample results represent the data retrieved at execution time. Future runs may produce different results.
+## Limitations
 
-## Testing and Robustness
-
-The application has been tested for:
-
-- Clear and ambiguous hiring requests.
-- Vague clarification answers.
-- Same-thread checkpoint resumption.
-- Independent hiring-request threads.
-- Job relevance filtering and deduplication.
-- Bounded search retries.
-- Salary normalization using synthetic test cases.
-- API rate limits, network errors and timeouts.
-- Insufficient job postings.
-- Structured report generation and downloads.
-
-## Known Limitations
-
-- Adzuna provides partial job descriptions, which can reduce skill extraction coverage.
-- Salary-period metadata is not consistently available. Both included sample runs contain disclosed salaries but no observations with verified normalization periods.
-- Salary reports use the source country's currency. Currency conversion is not currently implemented.
-- Seniority and work-mode preferences are accepted but are not comprehensively enforced.
-- Retrieved job postings represent a sample rather than a complete market census.
+- Adzuna coverage and search relevance vary by role and geography; a requested posting target is not guaranteed.
+- Partial job descriptions can underestimate skill mentions.
+- Salary records without a verified period are excluded from normalized statistics; usable salary samples may be small or empty.
+- Seniority and work-mode preferences are not fully enforced; currency conversion is not implemented.
 - Hiring outlook is directional because candidate supply and time-to-fill data are unavailable.
-- LLM-generated narratives and skill extraction may contain inaccuracies.
-- MemorySaver provides in-memory checkpointing, so execution state does not persist across server restarts.
-- Skill batches are processed sequentially rather than in parallel.
+- Gemini quotas can limit parallel execution; concurrency is not a global rate limiter.
+- InMemoryStore supports cross-thread memory in a running process, not durable storage across restarts. The UI uses session-specific identities rather than authenticated accounts.
 
-## Future Improvements
+## Deployment
 
-- More comprehensive job relevance and preference filtering.
-- Additional job data sources and verified salary benchmarks.
-- Currency conversion and improved compensation metadata.
-- Parallel batch analysis using LangGraph Send.
-- Persistent checkpoint storage.
-- Long-term user preference memory.
-- Stronger evidence validation for generated narratives.
+The Streamlit application can be deployed from the `main` branch using `app.py` as its entry point and `requirements.txt` for dependencies. Configure the API credentials as deployment secrets.
 
-## Data Source
+Job data source: [Adzuna](https://www.adzuna.com/).
 
-Job advertisements are retrieved using the [Adzuna Jobs API](https://developer.adzuna.com/).
 
 ## Author
 
