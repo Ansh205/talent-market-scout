@@ -488,6 +488,27 @@ Rules:
 
             "approved_search_plan": state.get(
                 "approved_search_plan", {}),
+
+            "analysis_mode": state.get(
+                "analysis_mode",
+                "sequential"),
+
+            "parallel_analysis": {
+
+                "enabled": (
+                    state.get("analysis_mode")== "parallel_send"),
+
+                "batch_size": skills.get("batch_size", 25),
+
+                "total_batches": skills.get(
+                    "total_batches", 0),
+
+                "successful_batches": skills.get("successful_batches", 0),
+
+                "partial_batches": skills.get("partial_batches", 0),
+
+                "failed_batches": skills.get("failed_batches", 0)
+            },
             "errors": errors
         },
 

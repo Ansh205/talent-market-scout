@@ -7,7 +7,7 @@ import streamlit as st
 
 from langgraph.types import Command
 from agent import graph
-
+from parallel_analysis import MAX_CONCURRENCY
 
 # ==========================================
 # PAGE CONFIGURATION
@@ -38,15 +38,19 @@ for key, value in defaults.items():
 # ==========================================
 # AGENT EXECUTION
 # ==========================================
-
 def get_config():
 
     return {
-        "configurable": {
-            "thread_id": st.session_state.thread_id
-        }
-    }
 
+        "configurable": {
+
+            "thread_id": (
+                st.session_state.thread_id
+            )
+        },
+
+        "max_concurrency": MAX_CONCURRENCY
+    }
 
 def start_agent(initial_state):
 
@@ -551,6 +555,54 @@ elif result and result.get("report_json"):
     )
 
     st.write(report["executive_summary"])
+
+    parallel_info = report.get(
+        "run_notes", {}
+    ).get(
+        "parallel_analysis", {}
+    )
+
+    if parallel_info.get("enabled"):
+
+        st.success(
+            "Parallel analysis completed "
+            "using LangGraph Send API."
+        )
+
+        col1, col2, col3, col4 = st.columns(4)
+
+        col1.metric(
+            "Total batches",
+            parallel_info.get("total_batches", 0)
+        )
+
+        col2.metric(
+            "Successful batches",
+            parallel_info.get("successful_batches", 0)
+        )
+
+        col3.metric(
+            "Partial batches",
+            parallel_info.get("partial_batches", 0)
+        )
+
+        col4.metric(
+            "Failed batches",
+            parallel_info.get("failed_batches", 0)
+        )
+
+    else:
+
+        st.caption(
+            "Analysis mode: Sequential processing. "
+            "Parallel processing is automatically "
+            "activated for more than 200 postings."
+        )
+
+
+
+
+
 
     if result.get("errors"):
 

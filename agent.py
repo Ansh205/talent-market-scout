@@ -28,6 +28,18 @@ from report_generator import (
     render_markdown
 )
 
+import operator
+
+from typing import Annotated
+
+from parallel_analysis import (
+    BATCH_SIZE,
+    SkillWorkerState,
+    dispatch_skill_batches,
+    process_skill_batch,
+    merge_skill_batches
+)
+
 load_dotenv()
 
 #MODEL_NAME = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
@@ -154,6 +166,20 @@ class AgentState(TypedDict, total=False):
     plan_approved: bool
     original_search_plan: dict
     approved_search_plan: dict
+    # Parallel analysis fields
+
+    demand_result: dict
+
+    salary_result: dict
+
+    skills_result: dict
+
+    skill_batch_results: Annotated[
+    list[dict],
+    operator.add
+    ]
+
+    analysis_mode: str
 
 
 
@@ -1238,7 +1264,7 @@ def broaden_node(state: AgentState):
 
 
 
-
+'''
 def analyse_node(state: AgentState):
 
     jobs = state.get("postings") or []
@@ -1334,7 +1360,246 @@ def analyse_node(state: AgentState):
         "run_notes": notes
     }
 
+'''
 
+def analyse_node(state: AgentState):
+
+    jobs = state.get("postings") or []
+
+    currency = (
+        state.get("source_currency")
+        or "Unknown"
+    )
+
+    print("\n--- MARKET ANALYSIS ---")
+
+    print(
+        f"Analyzing {len(jobs)} postings"
+    )
+
+    # Calculate demand across the complete
+    # deduplicated dataset.
+    demand = analyze_demand(jobs)
+
+    # Calculate compensation globally.
+    salary = analyze_salaries(
+        jobs,
+        currency=currency,
+        default_period=None
+    )
+
+    return {
+
+        "demand_result": demand,
+
+        "salary_result": salary
+    }
+
+def sequential_skills_node(
+    state: AgentState
+):
+
+    jobs = state.get("postings") or []
+
+    print(
+        f"\n[Sequential] Processing "
+        f"{len(jobs)} postings"
+    )
+
+    skills = analyze_skills(
+        llm,
+        jobs,
+        batch_size=BATCH_SIZE
+    )
+
+    skills["processing_mode"] = "sequential"
+
+    return {
+
+        "skills_result": skills,
+
+        "analysis_mode": "sequential"
+    }
+
+
+def skill_worker_node(
+    state: SkillWorkerState
+):
+
+    batch_id = state["batch_id"]
+
+    jobs = state["batch_jobs"]
+
+    result = process_skill_batch(
+        llm=llm,
+        batch_id=batch_id,
+        jobs=jobs
+    )
+
+    return {
+
+        "skill_batch_results": [
+            result
+        ]
+    }
+
+def aggregate_skills_node(
+    state: AgentState
+):
+
+    jobs = state.get("postings") or []
+
+    batch_results = state.get(
+        "skill_batch_results"
+    ) or []
+
+    print(
+        f"\n[Aggregation] Received "
+        f"{len(batch_results)} batch results"
+    )
+
+    skills = merge_skill_batches(
+        batch_results=batch_results,
+        total_postings=len(jobs)
+    )
+
+    return {
+
+        "skills_result": skills,
+
+        "analysis_mode": "parallel_send"
+    }
+
+def finalize_analysis_node(
+    state: AgentState
+):
+
+    jobs = state.get("postings") or []
+
+    demand = state["demand_result"]
+
+    salary = state["salary_result"]
+
+    skills = state["skills_result"]
+
+    mode = state.get(
+        "analysis_mode",
+        "sequential"
+    )
+
+    errors = list(
+        state.get("errors") or []
+    )
+
+    errors.extend(
+        skills.get("errors", [])
+    )
+
+    analysis = {
+
+        "demand": demand,
+
+        "compensation": salary,
+
+        "skills_analysis": skills,
+
+        "processing_mode": mode,
+
+        # Preserve compatibility fields.
+
+        "skills": {
+            item["skill"]: item["count"]
+            for item in skills["top_skills"]
+        },
+
+        "employers": {
+            item["company"]: item["posting_count"]
+            for item in demand["top_employers"]
+        },
+
+        "recent_count": demand["recent_30_days"],
+
+        "salary_values": salary["salary_values"],
+
+        "salary_min": salary["salary_min"],
+
+        "salary_max": salary["salary_max"],
+
+        "salary_median": salary["salary_median"],
+
+        "salary_q1": salary["salary_q1"],
+
+        "salary_q3": salary["salary_q3"],
+
+        "salary_disclosed_jobs": (
+            salary["disclosed_count"]
+        ),
+
+        "salary_usable_jobs": (
+            salary["usable_salary_count"]
+        )
+    }
+
+    notes = list(
+        state.get("run_notes") or []
+    )
+
+    notes.extend([
+
+        f"Analyzed {len(jobs)} "
+        f"unique relevant postings.",
+
+        f"Identified "
+        f"{demand['unique_employers']} employers.",
+
+        f"Salary disclosed in "
+        f"{salary['disclosed_count']} postings.",
+
+        f"Usable normalized salaries: "
+        f"{salary['usable_salary_count']}.",
+
+        f"Skill extraction succeeded for "
+        f"{skills['analyzed_postings']} postings.",
+
+        f"Skill processing mode: {mode}."
+    ])
+
+    if mode == "parallel_send":
+
+        notes.extend([
+
+            "Parallel batch analysis executed "
+            "using LangGraph Send API.",
+
+            f"Total batches: "
+            f"{skills['total_batches']}.",
+
+            f"Successful batches: "
+            f"{skills['successful_batches']}.",
+
+            f"Partial batches: "
+            f"{skills['partial_batches']}.",
+
+            f"Failed batches: "
+            f"{skills['failed_batches']}."
+        ])
+
+    print(
+        "\n--- ANALYSIS COMPLETED ---"
+    )
+
+    print(
+        f"Processing mode: {mode}"
+    )
+
+    return {
+
+        "analysis": analysis,
+
+        "errors": errors,
+
+        "run_notes": notes
+    }
 
 def write_brief_node(state: AgentState):
 
@@ -1361,7 +1626,7 @@ def write_brief_node(state: AgentState):
     }
 
 
-
+'''
 def build_graph():
     builder = StateGraph(AgentState)
     builder.add_node("intake", intake_node)
@@ -1401,6 +1666,206 @@ def build_graph():
     builder.add_edge("analyse_market", "write_brief")
     builder.add_edge("write_brief", END)
     return builder.compile(checkpointer=MemorySaver())
+
+
+graph = build_graph()
+'''
+
+
+def build_graph():
+
+    builder = StateGraph(AgentState)
+
+    # ======================================
+    # EXISTING NODES
+    # ======================================
+
+    builder.add_node(
+        "intake",
+        intake_node
+    )
+
+    builder.add_node(
+        "clarify_user",
+        clarify_node
+    )
+
+    builder.add_node(
+        "clarification_failed",
+        clarification_failed_node
+    )
+
+    builder.add_node(
+        "plan_search",
+        plan_search_node
+    )
+
+    builder.add_node(
+        "approve_plan",
+        approve_plan_node
+    )
+
+    builder.add_node(
+        "fetch_postings",
+        fetch_node
+    )
+
+    builder.add_node(
+        "broaden_search",
+        broaden_node
+    )
+
+    builder.add_node(
+        "analyse_market",
+        analyse_node
+    )
+
+    builder.add_node(
+        "write_brief",
+        write_brief_node
+    )
+
+    # ======================================
+    # NEW ANALYSIS NODES
+    # ======================================
+
+    builder.add_node(
+        "sequential_skills",
+        sequential_skills_node
+    )
+
+    builder.add_node(
+        "skill_worker",
+        skill_worker_node
+    )
+
+    builder.add_node(
+        "aggregate_skills",
+        aggregate_skills_node
+    )
+
+    builder.add_node(
+        "finalize_analysis",
+        finalize_analysis_node
+    )
+
+    # ======================================
+    # INTAKE AND CLARIFICATION
+    # ======================================
+
+    builder.add_edge(
+        START,
+        "intake"
+    )
+
+    builder.add_conditional_edges(
+        "intake",
+        route_after_intake,
+        {
+            "clarify_user": "clarify_user",
+            "plan_search": "plan_search"
+        }
+    )
+
+    builder.add_conditional_edges(
+        "clarify_user",
+        route_after_clarification,
+        {
+            "plan_search": "plan_search",
+
+            "clarify_user": "clarify_user",
+
+            "clarification_failed": (
+                "clarification_failed"
+            )
+        }
+    )
+
+    builder.add_edge(
+        "clarification_failed",
+        END
+    )
+
+    # ======================================
+    # SEARCH PLAN APPROVAL
+    # ======================================
+
+    builder.add_edge(
+        "plan_search",
+        "approve_plan"
+    )
+
+    builder.add_edge(
+        "approve_plan",
+        "fetch_postings"
+    )
+
+    # ======================================
+    # SEARCH AND BROADENING
+    # ======================================
+
+    builder.add_conditional_edges(
+        "fetch_postings",
+        route_after_fetch,
+        {
+            "broaden_search": "broaden_search",
+
+            "analyse_market": "analyse_market"
+        }
+    )
+
+    builder.add_edge(
+        "broaden_search",
+        "fetch_postings"
+    )
+
+    # ======================================
+    # DYNAMIC SKILL ANALYSIS
+    # ======================================
+
+    builder.add_conditional_edges(
+        "analyse_market",
+        dispatch_skill_batches,
+        [
+            "sequential_skills",
+            "skill_worker"
+        ]
+    )
+
+    # Sequential path
+    builder.add_edge(
+        "sequential_skills",
+        "finalize_analysis"
+    )
+
+    # Parallel fan-in
+    builder.add_edge(
+        "skill_worker",
+        "aggregate_skills"
+    )
+
+    builder.add_edge(
+        "aggregate_skills",
+        "finalize_analysis"
+    )
+
+    # ======================================
+    # REPORT GENERATION
+    # ======================================
+
+    builder.add_edge(
+        "finalize_analysis",
+        "write_brief"
+    )
+
+    builder.add_edge(
+        "write_brief",
+        END
+    )
+
+    return builder.compile(
+        checkpointer=MemorySaver()
+    )
 
 
 graph = build_graph()

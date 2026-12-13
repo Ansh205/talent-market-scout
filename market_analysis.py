@@ -477,7 +477,12 @@ def normalize_skill(skill):
 
 
 
-def analyze_skills(llm, jobs, batch_size=25):
+def analyze_skills(
+    llm,
+    jobs,
+    batch_size=25,
+    top_n=20
+):
 
     skill_counts = Counter()
 
@@ -607,7 +612,7 @@ Rules:
 
     top_skills = []
 
-    for skill, count in skill_counts.most_common(20):
+    for skill, count in skill_counts.most_common(top_n):
 
         top_skills.append({
             "skill": skill,
