@@ -16,7 +16,15 @@ from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.types import interrupt
 from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_core.runnables import RunnableConfig
+from langgraph.store.base import BaseStore
 
+from memory_manager import (
+    memory_store,
+    get_user_memory,
+    save_user_memory,
+    apply_memory
+)
 from market_analysis import (
     analyze_demand,
     analyze_salaries,
@@ -180,6 +188,20 @@ class AgentState(TypedDict, total=False):
     ]
 
     analysis_mode: str
+
+    # Long-term memory fields
+
+    use_memory: bool
+
+    remember_preferences: bool
+
+    memory_loaded: bool
+
+    memory_saved: bool
+
+    memory_applied_fields: dict
+
+    previous_preferences: dict
 
 
 
@@ -447,6 +469,80 @@ def _is_request_clear(
         )
 
     return len(questions) == 0, questions[:3]
+
+def load_memory_node(
+    state: AgentState,
+    config: RunnableConfig,
+    *,
+    store: BaseStore
+):
+
+    user_id = config.get(
+        "configurable", {}
+    ).get("user_id")
+
+    if (
+        not user_id
+        or not state.get("use_memory", False)
+    ):
+
+        return {
+            "memory_loaded": False,
+            "memory_saved": False,
+            "memory_applied_fields": {},
+            "previous_preferences": {}
+        }
+
+    profile = get_user_memory(
+        user_id,
+        store
+    )
+
+    if not profile:
+
+        print("[Memory] No previous preferences.")
+
+        return {
+            "memory_loaded": False,
+            "memory_saved": False,
+            "memory_applied_fields": {},
+            "previous_preferences": {}
+        }
+
+    updates = apply_memory(
+        state,
+        profile
+    )
+
+    print(
+        "[Memory] Previous preferences retrieved."
+    )
+
+    print(
+        f"[Memory] Applied fields: "
+        f"{list(updates.keys())}"
+    )
+
+    # Exclude internal thread identifiers
+    # from the reportable memory snapshot.
+    public_profile = {
+        key: value
+        for key, value in profile.items()
+        if key != "completed_threads"
+    }
+
+    return {
+
+        **updates,
+
+        "memory_loaded": True,
+
+        "memory_saved": False,
+
+        "memory_applied_fields": updates,
+
+        "previous_preferences": public_profile
+    }
 
 def intake_node(state: AgentState):
 
@@ -1625,6 +1721,54 @@ def write_brief_node(state: AgentState):
         "errors": brief.run_notes.get("errors", [])
     }
 
+def save_memory_node(
+    state: AgentState,
+    config: RunnableConfig,
+    *,
+    store: BaseStore
+):
+
+    configurable = config.get(
+        "configurable", {}
+    )
+
+    user_id = configurable.get("user_id")
+
+    thread_id = configurable.get("thread_id")
+
+    if not (
+        user_id
+        and thread_id
+        and state.get(
+            "remember_preferences", False
+        )
+        and state.get("report_json")
+    ):
+
+        return {
+            "memory_saved": False
+        }
+
+    profile = save_user_memory(
+        user_id=user_id,
+        state=state,
+        thread_id=thread_id,
+        store=store
+    )
+
+    print(
+        "[Memory] Recruiter preferences saved."
+    )
+
+    print(
+        f"[Memory] Completed requests: "
+        f"{profile['completed_requests']}"
+    )
+
+    return {
+
+        "memory_saved": True
+    }
 
 '''
 def build_graph():
@@ -1725,6 +1869,16 @@ def build_graph():
         write_brief_node
     )
 
+    builder.add_node(
+        "load_memory",
+        load_memory_node
+    )
+
+    builder.add_node(
+        "save_memory",
+        save_memory_node
+    )
+
     # ======================================
     # NEW ANALYSIS NODES
     # ======================================
@@ -1753,8 +1907,15 @@ def build_graph():
     # INTAKE AND CLARIFICATION
     # ======================================
 
+
+
     builder.add_edge(
         START,
+        "load_memory"
+    )
+
+    builder.add_edge(
+        "load_memory",
         "intake"
     )
 
@@ -1858,13 +2019,20 @@ def build_graph():
         "write_brief"
     )
 
+
     builder.add_edge(
         "write_brief",
+        "save_memory"
+    )
+
+    builder.add_edge(
+        "save_memory",
         END
     )
 
     return builder.compile(
-        checkpointer=MemorySaver()
+        checkpointer=MemorySaver(),
+        store=memory_store
     )
 
 

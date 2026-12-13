@@ -509,6 +509,33 @@ Rules:
 
                 "failed_batches": skills.get("failed_batches", 0)
             },
+
+
+            "long_term_memory": {
+
+                "enabled": state.get(
+                    "use_memory", False
+                ),
+
+                "memory_loaded": state.get(
+                    "memory_loaded",  False
+                ),
+
+                "applied_preferences": state.get(
+                    "memory_applied_fields", {}
+                ),
+
+                "remember_preferences": state.get(
+                   "remember_preferences", False
+                ),
+
+                "storage_backend": "InMemoryStore",
+
+                "persistence_scope": (
+                    "Across graph threads within "
+                    "the running application"
+                )
+            },
             "errors": errors
         },
 

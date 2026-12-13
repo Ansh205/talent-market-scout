@@ -5,6 +5,11 @@ import uuid
 import pandas as pd
 import streamlit as st
 
+from memory_manager import (
+    get_user_memory,
+    clear_user_memory
+)
+
 from langgraph.types import Command
 from agent import graph
 from parallel_analysis import MAX_CONCURRENCY
@@ -34,7 +39,14 @@ for key, value in defaults.items():
     if key not in st.session_state:
         st.session_state[key] = value
 
+# Stable identity across hiring requests
+# within the current Streamlit session.
 
+if "user_id" not in st.session_state:
+
+    st.session_state.user_id = str(
+        uuid.uuid4()
+    )
 # ==========================================
 # AGENT EXECUTION
 # ==========================================
@@ -46,6 +58,10 @@ def get_config():
 
             "thread_id": (
                 st.session_state.thread_id
+            ),
+
+            "user_id": (
+                st.session_state.user_id
             )
         },
 
@@ -172,6 +188,7 @@ with st.sidebar:
         st.rerun()
 
 
+
 # ==========================================
 # HIRING REQUEST FORM
 # ==========================================
@@ -182,6 +199,7 @@ with st.form("hiring_request_form"):
 
     col1, col2 = st.columns(2)
 
+    # LEFT COLUMN
     with col1:
 
         role = st.text_input(
@@ -192,6 +210,7 @@ with st.form("hiring_request_form"):
         seniority = st.selectbox(
             "Seniority",
             [
+                "Use memory / Not specified",
                 "Any",
                 "Entry-level",
                 "Mid-level",
@@ -199,6 +218,21 @@ with st.form("hiring_request_form"):
             ]
         )
 
+        currency = st.selectbox(
+            "Preferred currency",
+            [
+                "Use memory / Not specified",
+                "Auto",
+                "INR",
+                "USD",
+                "GBP",
+                "EUR",
+                "CAD",
+                "AUD"
+            ]
+        )
+
+    # RIGHT COLUMN
     with col2:
 
         location = st.text_input(
@@ -209,25 +243,13 @@ with st.form("hiring_request_form"):
         work_mode = st.selectbox(
             "Work mode",
             [
+                "Use memory / Not specified",
                 "Any",
                 "Remote",
                 "Hybrid",
                 "On-site"
             ]
         )
-
-    currency = st.selectbox(
-        "Preferred currency",
-        [
-            "Auto",
-            "INR",
-            "USD",
-            "GBP",
-            "EUR",
-            "CAD",
-            "AUD"
-        ]
-    )
 
     st.caption(
         "Work-mode and seniority preferences "
@@ -238,31 +260,177 @@ with st.form("hiring_request_form"):
     submitted = st.form_submit_button(
         "Analyze Talent Market",
         type="primary",
-        use_container_width=True
+        width="stretch"
     )
 
+
+# ==========================================
+# RECRUITER MEMORY CONTROLS
+# ==========================================
+
+st.subheader("Recruiter Memory")
+
+memory_col1, memory_col2, memory_col3 = (
+    st.columns([1, 1, 1])
+)
+
+with memory_col1:
+
+    use_memory = st.checkbox(
+        "Use remembered preferences",
+        value=True,
+        key="use_memory_main",
+        help=(
+            "Fill unspecified preferences using "
+            "previous hiring requests."
+        )
+    )
+
+with memory_col2:
+
+    remember_preferences = st.checkbox(
+        "Remember my preferences",
+        value=False,
+        key="remember_preferences_main",
+        help=(
+            "Save preferences after completing "
+            "the market analysis."
+        )
+    )
+
+with memory_col3:
+
+    if st.button(
+        "🗑️ Clear saved preferences",
+        key="clear_memory_main",
+        width="stretch"
+    ):
+
+        clear_user_memory(
+            st.session_state.user_id
+        )
+
+        st.session_state.agent_result = None
+        st.session_state.thread_id = None
+        st.session_state.execution_error = None
+
+        st.session_state.memory_cleared = True
+
+        st.rerun()
+
+
+# ==========================================
+# DISPLAY SAVED PREFERENCES
+# ==========================================
+
+if st.session_state.pop("memory_cleared", False):
+
+    st.success(
+        "Saved preferences cleared successfully."
+    )
+
+profile = get_user_memory(
+    st.session_state.user_id
+)
+
+if profile:
+
+    st.success(
+        "Previous recruiter preferences available."
+    )
+
+    with st.expander("View remembered preferences"):
+
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+
+            st.write(
+                "**Last role:**",
+                profile.get("last_role")
+                or "Not specified"
+            )
+
+            st.write(
+                "**Location:**",
+                profile.get("preferred_location")
+                or "Not specified"
+            )
+
+        with col2:
+
+            st.write(
+                "**Seniority:**",
+                profile.get("preferred_seniority")
+                or "Any"
+            )
+
+            st.write(
+                "**Work mode:**",
+                profile.get("preferred_work_mode")
+                or "Any"
+            )
+
+        with col3:
+
+            st.write(
+                "**Currency:**",
+                profile.get("preferred_currency")
+                or "Auto"
+            )
+
+            st.write(
+                "**Completed requests:**",
+                profile.get("completed_requests", 0)
+            )
+
+else:
+
+    st.caption("No saved preferences yet.")
+
+st.caption(
+    "Memory is isolated to your current "
+    "session and is not permanent."
+)
 
 if submitted:
 
     initial_state = {
+
         "role": role.strip(),
+
         "location": location.strip(),
 
         "seniority": (
-            "" if seniority == "Any"
+            ""
+            if seniority == "Use memory / Not specified"
             else seniority
         ),
 
-        "work_mode": work_mode,
+        "work_mode": (
+            ""
+            if work_mode == "Use memory / Not specified"
+            else work_mode
+        ),
 
         "currency": (
-            "" if currency == "Auto"
+            ""
+            if currency == "Use memory / Not specified"
             else currency
         ),
 
+        "use_memory": use_memory,
+
+        "remember_preferences": (
+            remember_preferences
+        ),
+
         "postings": [],
+
         "retry_count": 0,
+
         "errors": [],
+
         "run_notes": []
     }
 
@@ -555,6 +723,39 @@ elif result and result.get("report_json"):
     )
 
     st.write(report["executive_summary"])
+    # ======================================
+    # MEMORY STATUS
+    # ======================================
+
+    memory_info = report.get(
+        "run_notes", {}
+    ).get(
+        "long_term_memory", {}
+    )
+
+    applied = memory_info.get(
+        "applied_preferences", {}
+    )
+
+    if applied:
+
+        st.info(
+            "Remembered preferences were "
+            "applied to this hiring request."
+        )
+
+        with st.expander(
+            "View applied preferences"
+        ):
+
+            st.json(applied)
+
+    if result.get("memory_saved"):
+
+        st.caption(
+            "Recruiter preferences saved "
+            "for future hiring requests."
+        )
 
     parallel_info = report.get(
         "run_notes", {}
